@@ -42,7 +42,7 @@ class FrogPilotFollowing:
           self.speed_jerk = frogpilot_toggles.aggressive_jerk_speed_decrease
 
         self.danger_jerk = frogpilot_toggles.aggressive_jerk_danger
-        self.t_follow = frogpilot_toggles.aggressive_follow
+        self.t_follow = frogpilot_toggles.aggressive_follow * 0.75
       elif personality == log.LongitudinalPersonality.standard:
         if sm["carState"].aEgo >= 0:
           self.acceleration_jerk = frogpilot_toggles.standard_jerk_acceleration
