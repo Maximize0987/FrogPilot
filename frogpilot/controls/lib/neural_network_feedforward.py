@@ -290,7 +290,7 @@ class LatControlNNFF(LatControl):
         cur_nud = round(self.current_nud, 4)
         self.last_nudge = lane_val
         #print(f"NUD: {max_nud} / {cur_nud} / {self.cycles} / {self.max_cycles}")
-        print(f"Lane Pos: {lane_avg}")
+        #print(f"Lane Pos: {lane_avg}")
       else:
         self.last_nudge = 0
         self.cycles = 0
