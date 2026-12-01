@@ -192,8 +192,10 @@ void FrogPilotAnnotatedCameraWidget::updateState(const UIState &s, const FrogPil
     leadDistanceUnit = tr(" m");
     leadSpeedUnit = tr(" mph"); //leadSpeedUnit = useSIMetrics ? tr(" m/s") : tr(" km/h");
 
-    distanceConversion = 1.0f;
-    speedConversionMetrics = useSIMetrics ? 1.0f : MS_TO_KPH;
+    distanceConversion = METER_TO_FOOT;
+    speedConversionMetrics = MS_TO_MPH;
+    //distanceConversion = 1.0f;
+    //speedConversionMetrics = useSIMetrics ? 1.0f : MS_TO_KPH;
   } else {
     leadDistanceUnit = tr(" feet");
     leadSpeedUnit = tr(" mph");
