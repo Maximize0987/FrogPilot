@@ -189,8 +189,8 @@ void FrogPilotAnnotatedCameraWidget::updateState(const UIState &s, const FrogPil
   speedConversion = scene.is_metric ? MS_TO_KPH : MS_TO_MPH;
 
   if (scene.is_metric || useSIMetrics) {
-    leadDistanceUnit = tr(" meters");
-    leadSpeedUnit = useSIMetrics ? tr(" m/s") : tr(" km/h");
+    leadDistanceUnit = tr(" m");
+    leadSpeedUnit = tr(" mph"); //leadSpeedUnit = useSIMetrics ? tr(" m/s") : tr(" km/h");
 
     distanceConversion = 1.0f;
     speedConversionMetrics = useSIMetrics ? 1.0f : MS_TO_KPH;
@@ -633,7 +633,8 @@ void FrogPilotAnnotatedCameraWidget::paintLeadMetrics(QPainter &p, bool adjacent
   }
 
   float leadSpeed = std::max(vLead, 0.0f);
-
+  //float v_rel = lead_data.getVRel();
+  
   QString distanceString = QString::number(qRound(leadDistance * distanceConversion));
   QString speedString = QString::number(qRound(leadSpeed * speedConversionMetrics));
 
@@ -645,7 +646,7 @@ void FrogPilotAnnotatedCameraWidget::paintLeadMetrics(QPainter &p, bool adjacent
   } else {
     if (frogpilot_toggles.value(QLatin1String("openpilot_longitudinal")).toBool()) {
       int desiredDistance = std::max(0, qRound(desiredFollowDistance * distanceConversion));
-      textLines.append(QString("%1%2 (%3)").arg(distanceString, leadDistanceUnit, tr("Desired: %1").arg(desiredDistance)));
+      textLines.append(QString("%1%2 (%3)").arg(distanceString, leadDistanceUnit, tr("%1").arg(desiredDistance)));
     } else {
       textLines.append(distanceString + leadDistanceUnit);
     }
