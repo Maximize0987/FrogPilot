@@ -655,7 +655,7 @@ void FrogPilotAnnotatedCameraWidget::paintLeadMetrics(QPainter &p, bool adjacent
     textLines.append(speedString + leadSpeedUnit);
 
     float timeGap = leadDistance / std::max(vEgo, 1.0f);
-    textLines.append(tr("%1 seconds").arg(QString::number(timeGap, 'f', 2)));
+    textLines.append(tr("%1 s").arg(QString::number(timeGap, 'f', 2)));
   }
 
   p.save();
