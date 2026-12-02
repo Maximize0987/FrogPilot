@@ -32,6 +32,7 @@ from openpilot.frogpilot.common import frogpilot_paths, frogpilot_utilities, fro
 PROCESS_NAME = "frogpilot.selfdrive.modeld.tinygrad.tinygrad_modeld"
 SEND_RAW_PRED = os.getenv('SEND_RAW_PRED')
 
+SMOOTHER = 0.06
 LONG_SMOOTH_SECONDS = 0.3
 MIN_LAT_CONTROL_SPEED = 0.3
 MIN_STABLE_DELAY = 0.3
@@ -460,7 +461,7 @@ def main(demo=False):
     is_rhd = sm["driverMonitoringState"].isRHD
     frame_id = sm["roadCameraState"].frameId
     v_ego = max(sm["carState"].vEgo, 0.)
-    lat_delay = sm["liveDelay"].lateralDelay + lat_smooth_seconds + 0.03
+    lat_delay = sm["liveDelay"].lateralDelay + lat_smooth_seconds + SMOOTHER
     print(f"smooth value: {lat_smooth_seconds}")
     lateral_control_params = np.array([v_ego, lat_delay], dtype=np.float32)
     # TODO this needs more thought, use .2s extra for now to estimate other delays
