@@ -460,7 +460,7 @@ def main(demo=False):
     is_rhd = sm["driverMonitoringState"].isRHD
     frame_id = sm["roadCameraState"].frameId
     v_ego = max(sm["carState"].vEgo, 0.)
-    lat_delay = sm["liveDelay"].lateralDelay + lat_smooth_seconds + 0.00
+    lat_delay = sm["liveDelay"].lateralDelay + lat_smooth_seconds + 0.03
     print(f"smooth value: {lat_smooth_seconds}")
     lateral_control_params = np.array([v_ego, lat_delay], dtype=np.float32)
     # TODO this needs more thought, use .2s extra for now to estimate other delays
