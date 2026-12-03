@@ -32,7 +32,7 @@ from openpilot.frogpilot.common import frogpilot_paths, frogpilot_utilities, fro
 PROCESS_NAME = "frogpilot.selfdrive.modeld.tinygrad.tinygrad_modeld"
 SEND_RAW_PRED = os.getenv('SEND_RAW_PRED')
 
-SMOOTHER = 0.14
+SMOOTHER = 0.17
 LONG_SMOOTH_SECONDS = 0.3
 MIN_LAT_CONTROL_SPEED = 0.3
 MIN_STABLE_DELAY = 0.3
