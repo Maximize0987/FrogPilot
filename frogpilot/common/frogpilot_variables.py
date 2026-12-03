@@ -1400,6 +1400,7 @@ frogpilot_default_params: list[tuple[str, str | bytes, int, str]] = [
   ("LaneDetectionWidth", "0", 1, "0"),
   ("LaneLinesWidth", "4", 2, "2"),
   ("LateralTune", "1", 1, "0"),
+  ("LatSmoothSecMod", "0.0", 2, "0.0") 
   ("LeadDepartingAlert", "0", 0, "0"),
   ("LeadDetectionThreshold", "35", 3, "50"),
   ("LeadInfo", "1", 3, "0"),
@@ -1856,7 +1857,8 @@ class FrogPilotVariables:
     toggle.use_custom_latAccelFactor = (bool(round(toggle.latAccelFactor, 6) != round(latAccelFactor, 6)) and is_torque_car and not toggle.has_auto_tune and not toggle.force_auto_tune) or toggle.force_auto_tune_off
     toggle.steerRatio = self.get_value("SteerRatio", cast=float, condition=advanced_lateral_tuning and self.params.get_float("SteerRatio") != 0, default=steerRatio, minimum=steerRatio * 0.5, maximum=steerRatio * 1.5)
     toggle.use_custom_steerRatio = (bool(round(toggle.steerRatio, 6) != round(steerRatio, 6)) and not toggle.force_auto_tune) or toggle.force_auto_tune_off
-
+    toggle.lat_smooth = np.clip(params.get_float("LatSmoothSecMod"), 0, 0.4) if tuning_level >= level["LatSmoothSecMod"] else 0.0
+    
     advanced_longitudinal_tuning = toggle.openpilot_longitudinal and self.get_value("AdvancedLongitudinalTune")
     toggle.longitudinalActuatorDelay = self.get_value("LongitudinalActuatorDelay", cast=float, condition=advanced_longitudinal_tuning and (self.params.get_float("LongitudinalActuatorDelay") != 0 or self.params.get_float("LongitudinalActuatorDelayStock") != 0), default=longitudinalActuatorDelay, minimum=0, maximum=1)
     toggle.max_desired_acceleration = self.get_value("MaxDesiredAcceleration", cast=float, condition=advanced_longitudinal_tuning, minimum=0.1, maximum=MAX_ACCELERATION)
