@@ -252,7 +252,7 @@ DevicePanel::DevicePanel(SettingsWindow *parent) : ListWidget(parent) {
 
       // FrogPilot variables
       params.remove("LiveParameters");
-      params.remove("LiveDelay");
+      //params.remove("LiveDelay");
     }
   });
   addItem(resetCalibBtn);
