@@ -32,9 +32,13 @@ FrogPilotLateralPanel::FrogPilotLateralPanel(FrogPilotSettingsWindow *parent, bo
 
   const std::vector<std::tuple<QString, QString, QString, QString>> lateralToggles {
     {"AdvancedLateralTune", tr("Advanced Lateral Tuning"), tr("<b>Hand-set the steering numbers openpilot normally works out for itself, and switch that learning on or off.</b><br><br>Wrong values show up as a wheel that feels twitchy or lazy. Every number has a \"Reset\" button that puts your car's original value back."), "../../frogpilot/assets/toggle_icons/icon_advanced_lateral_tune.svg"},
+    {"LatSmoothSecMod", tr("Lateral Timing Mod"), tr("Total Delay = Mod + Lat Smooth Seconds + Live Delay or Actuator Delay (-0.2 to 0.4)."), ""},
+    {"FrictionMod", tr("Friction Percent Mod"), tr("Modifies Frictions Found Value (80% to 120%)."), ""},
     {"SteerDelay", tr("Actuator Delay"), tr("<b>How long your car takes to respond after openpilot turns the wheel.</b><br><br>Raise it if your car reacts late. Lower it if the steering feels jumpy. openpilot learns this on its own by default."), ""},
     {"SteerFriction", tr("Friction"), tr("<b>How much extra effort openpilot uses to get the wheel moving off center.</b><br><br>Raise it if the wheel sticks near center and openpilot is slow to start correcting. Lower it if the wheel jitters on a straight road."), ""},
     {"SteerKP", tr("Kp Factor"), tr("<b>How hard openpilot pushes the wheel to pull your car back to the middle of the lane.</b><br><br>Raise it if your car sits off to one side or is slow to come back. Lower it if the wheel feels twitchy or keeps overshooting. openpilot never changes this one on its own."), ""},
+    {"SteerKI", tr("Ki Factor"), tr("Changes Torque Tunes Ki factor."), ""},
+    {"SteerKF", tr("Kf Factor"), tr("Changes Torque Tunes Kf factor."), ""},
     {"SteerLatAccel", tr("Lateral Acceleration"), tr("<b>How much steering effort openpilot uses to turn your car, where lower values make it steer harder and higher values make it steer more gently.</b><br><br>Lower it if your car drifts wide in curves. Raise it if the car turns in more sharply than you want."), ""},
     {"SteerRatio", tr("Steer Ratio"), tr("<b>How far your steering wheel turns to swing the front wheels a set amount, where raising it makes openpilot turn the wheel further for the same corner.</b><br><br>Lower it if openpilot feels twitchy or keeps overshooting the middle of the lane. Raise it if openpilot reacts too slowly and lets the car drift wide. openpilot learns this on its own by default."), ""},
     {"ForceAutoTune", tr("Force Auto-Tune On"), tr("<b>Let openpilot work out its own steering values on a car that doesn't do this automatically.</b><br><br>What openpilot learns replaces the numbers you set, so those rows disappear while this is on."), ""},
@@ -76,7 +80,19 @@ FrogPilotLateralPanel::FrogPilotLateralPanel(FrogPilotSettingsWindow *parent, bo
     } else if (param == "SteerKP" || param == "SteerLatAccel" || param == "SteerRatio") {
       std::vector<QString> resetButton{tr("Reset")};
       lateralToggle = new FrogPilotParamValueButtonControl(param, title, desc, icon, 0, 0, QString(), std::map<float, QString>(), 0.01, false, {}, resetButton, false);
-
+    } else if (param == "LatSmoothSecMod") {
+      std::vector<QString> resetButton{tr("Reset")};
+      lateralToggle = new FrogPilotParamValueButtonControl(param, title, desc, icon, -0.2, 0.4, QString(), std::map<float, QString>(), 0.005, false, {}, resetButton, false);
+    } else if (param == "FrictionMod") {
+      std::vector<QString> resetButton{tr("Reset")};
+      lateralToggle = new FrogPilotParamValueButtonControl(param, title, desc, icon, 0.8, 1.2, QString(), std::map<float, QString>(), 0.01, false, {}, resetButton, false);
+    } else if (param == "SteerKI") {
+      std::vector<QString> resetButton{tr("Reset")};
+      lateralToggle = new FrogPilotParamValueButtonControl(param, title, desc, icon, 0.05, 0.4, QString(), std::map<float, QString>(), 0.01, false, {}, resetButton, false);
+    } else if (param == "SteerKF") {
+      std::vector<QString> resetButton{tr("Reset")};
+      lateralToggle = new FrogPilotParamValueButtonControl(param, title, desc, icon, 0.9, 1.1, QString(), std::map<float, QString>(), 0.005, false, {}, resetButton, false);
+      
     } else if (param == "AlwaysOnLateral") {
       FrogPilotManageControl *aolToggle = new FrogPilotManageControl(param, title, desc, icon);
       QObject::connect(aolToggle, &FrogPilotManageControl::manageButtonClicked, [lateralLayout, aolPanel]() {
