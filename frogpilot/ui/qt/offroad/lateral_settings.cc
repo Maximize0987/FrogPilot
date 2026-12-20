@@ -392,7 +392,7 @@ void FrogPilotLateralPanel::updateToggles() {
       setVisible &= parent->friction != 0;
       setVisible &= parent->hasAutoTune ? forcingAutoTuneOff : !forcingAutoTune;
       setVisible &= parent->isTorqueCar || forcingTorqueController;
-      setVisible &= !usingNNFF;
+      //setVisible &= !usingNNFF;
     }
 
     else if (key == "SteerKP") {
@@ -405,7 +405,7 @@ void FrogPilotLateralPanel::updateToggles() {
       setVisible &= parent->latAccelFactor != 0;
       setVisible &= parent->hasAutoTune ? forcingAutoTuneOff : !forcingAutoTune;
       setVisible &= parent->isTorqueCar || forcingTorqueController;
-      setVisible &= !usingNNFF;
+      //setVisible &= !usingNNFF;
     }
 
     else if (key == "SteerRatio") {
