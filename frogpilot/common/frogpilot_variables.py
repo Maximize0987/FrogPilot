@@ -1346,7 +1346,7 @@ frogpilot_default_params: list[tuple[str, str | bytes, int, str]] = [
   ("ExperimentalModeConfirmed", "0", 0, "0"),
   ("Fahrenheit", "0", 3, "0"),
   ("FavoriteDestinations", "", 0, ""),
-  ("ForceAutoTune", "0", 3, "0"),
+  ("ForceAutoTune", "1", 3, "1"),
   ("ForceAutoTuneOff", "0", 3, "0"),
   ("ForceFingerprint", "0", 2, "0"),
   ("ForceMPHDashboard", "0", 3, "0"),
@@ -1400,7 +1400,6 @@ frogpilot_default_params: list[tuple[str, str | bytes, int, str]] = [
   ("LaneDetectionWidth", "0", 1, "0"),
   ("LaneLinesWidth", "4", 2, "2"),
   ("LateralTune", "1", 1, "0"),
-  ("LatSmoothSecMod", "0.0", 2, "0.0") 
   ("LeadDepartingAlert", "0", 0, "0"),
   ("LeadDetectionThreshold", "35", 3, "50"),
   ("LeadInfo", "1", 3, "0"),
@@ -1463,7 +1462,7 @@ frogpilot_default_params: list[tuple[str, str | bytes, int, str]] = [
   ("QOLLateral", "1", 1, "0"),
   ("QOLLongitudinal", "1", 1, "0"),
   ("QOLVisuals", "1", 0, "0"),
-  ("RadarTracksUI", "0", 3, "0"),
+  ("RadarTracksUI", "1", 3, "1"),
   ("RainbowPath", "0", 1, "0"),
   ("RandomEvents", "0", 1, "0"),
   ("RandomizedModel", "", 2, ""),
@@ -1547,7 +1546,7 @@ frogpilot_default_params: list[tuple[str, str | bytes, int, str]] = [
   ("StandbyMode", "0", 1, "0"),
   ("StartAccel", "", 3, ""),
   ("StartAccelStock", "", 3, ""),
-  ("StartupMessageBottom", "Human-tested, frog-approved 🐸", 0, "Always keep hands on wheel and eyes on road"),
+  ("StartupMessageBottom", "🐸", 0, "Drive Safe"),
   ("StartupMessageTop", "Hop in and buckle up!", 0, "Be ready to take over at any time"),
   ("StaticPedalsOnUI", "0", 1, "0"),
   ("SteerDelay", "", 3, ""),
@@ -1578,7 +1577,7 @@ frogpilot_default_params: list[tuple[str, str | bytes, int, str]] = [
   ("TurnDesires", "0", 2, "0"),
   ("UnlockDoors", "1", 0, "0"),
   ("UpdaterAvailableBranches", "", 0, ""),
-  ("UseKonikServer", "0", 2, "0"),
+  ("UseKonikServer", "1", 2, "1"),
   ("UseSI", "1", 3, "1"),
   ("UseVienna", "0", 1, "0"),
   ("VEgoStarting", "", 3, ""),
@@ -1593,6 +1592,10 @@ frogpilot_default_params: list[tuple[str, str | bytes, int, str]] = [
   ("WeatherToken", "", 2, ""),
   ("WheelIcon", "frog", 0, "stock"),
   ("WheelSpeed", "0", 2, "0")
+  ("LatSmoothSecMod", "0.0", 2, "0.0") 
+  ("FrictionMod", "1.0", 2, "1.0") 
+  ("SteerKI", "0.3", 2, "0.3") 
+  ("SteerKF", "0.0", 2, "0.0") 
 ]
 
 misc_tuning_levels: list[tuple[str, str | bytes, int, str]] = [
@@ -1857,7 +1860,10 @@ class FrogPilotVariables:
     toggle.use_custom_latAccelFactor = (bool(round(toggle.latAccelFactor, 6) != round(latAccelFactor, 6)) and is_torque_car and not toggle.has_auto_tune and not toggle.force_auto_tune) or toggle.force_auto_tune_off
     toggle.steerRatio = self.get_value("SteerRatio", cast=float, condition=advanced_lateral_tuning and self.params.get_float("SteerRatio") != 0, default=steerRatio, minimum=steerRatio * 0.5, maximum=steerRatio * 1.5)
     toggle.use_custom_steerRatio = (bool(round(toggle.steerRatio, 6) != round(steerRatio, 6)) and not toggle.force_auto_tune) or toggle.force_auto_tune_off
-    toggle.lat_smooth = np.clip(params.get_float("LatSmoothSecMod"), 0, 0.4) if tuning_level >= level["LatSmoothSecMod"] else 0.0
+    toggle.lat_smooth = np.clip(params.get_float("LatSmoothSecMod"), -0.2, 0.4) if tuning_level >= level["LatSmoothSecMod"] else 0.0
+    toggle.friction_mod = np.clip(params.get_float("FrictionMod"), 0.8, 1.2) if tuning_level >= level["FrictionMod"] else 1.0
+    toggle.steerKi = np.clip(params.get_float("SteerKI"), 0.05, 0.4) if tuning_level >= level["SteerKI"] else 0.3
+    toggle.steerKf = np.clip(params.get_float("SteerKF"), 0.9, 1.1) if tuning_level >= level["SteerKF"] else 1.0
     
     advanced_longitudinal_tuning = toggle.openpilot_longitudinal and self.get_value("AdvancedLongitudinalTune")
     toggle.longitudinalActuatorDelay = self.get_value("LongitudinalActuatorDelay", cast=float, condition=advanced_longitudinal_tuning and (self.params.get_float("LongitudinalActuatorDelay") != 0 or self.params.get_float("LongitudinalActuatorDelayStock") != 0), default=longitudinalActuatorDelay, minimum=0, maximum=1)
@@ -1922,21 +1928,21 @@ class FrogPilotVariables:
     aggressive_profile = toggle.custom_personalities and self.get_value("AggressivePersonalityProfile")
     toggle.aggressive_jerk_acceleration = self.get_value("AggressiveJerkAcceleration", cast=float, condition=aggressive_profile, conversion=0.01, minimum=0.25, maximum=2.0)
     toggle.aggressive_jerk_deceleration = self.get_value("AggressiveJerkDeceleration", cast=float, condition=aggressive_profile, conversion=0.01, minimum=0.25, maximum=2.0)
-    toggle.aggressive_jerk_danger = self.get_value("AggressiveJerkDanger", cast=float, condition=aggressive_profile, conversion=0.01, minimum=0.25, maximum=2.0)
+    toggle.aggressive_jerk_danger = self.get_value("AggressiveJerkDanger", cast=float, condition=aggressive_profile, conversion=0.01, minimum=0.01, maximum=2.0)
     toggle.aggressive_jerk_speed = self.get_value("AggressiveJerkSpeed", cast=float, condition=aggressive_profile, conversion=0.01, minimum=0.25, maximum=2.0)
     toggle.aggressive_jerk_speed_decrease = self.get_value("AggressiveJerkSpeedDecrease", cast=float, condition=aggressive_profile, conversion=0.01, minimum=0.25, maximum=2.0)
-    toggle.aggressive_follow = self.get_value("AggressiveFollow", cast=float, condition=aggressive_profile, minimum=1, maximum=MAX_T_FOLLOW)
+    toggle.aggressive_follow = self.get_value("AggressiveFollow", cast=float, condition=aggressive_profile, minimum=0.5, maximum=MAX_T_FOLLOW)
     standard_profile = toggle.custom_personalities and self.get_value("StandardPersonalityProfile")
     toggle.standard_jerk_acceleration = self.get_value("StandardJerkAcceleration", cast=float, condition=standard_profile, conversion=0.01, minimum=0.25, maximum=2.0)
     toggle.standard_jerk_deceleration = self.get_value("StandardJerkDeceleration", cast=float, condition=standard_profile, conversion=0.01, minimum=0.25, maximum=2.0)
-    toggle.standard_jerk_danger = self.get_value("StandardJerkDanger", cast=float, condition=standard_profile, conversion=0.01, minimum=0.25, maximum=2.0)
+    toggle.standard_jerk_danger = self.get_value("StandardJerkDanger", cast=float, condition=standard_profile, conversion=0.01, minimum=0.01, maximum=2.0)
     toggle.standard_jerk_speed = self.get_value("StandardJerkSpeed", cast=float, condition=standard_profile, conversion=0.01, minimum=0.25, maximum=2.0)
     toggle.standard_jerk_speed_decrease = self.get_value("StandardJerkSpeedDecrease", cast=float, condition=standard_profile, conversion=0.01, minimum=0.25, maximum=2.0)
     toggle.standard_follow = self.get_value("StandardFollow", cast=float, condition=standard_profile, minimum=1, maximum=MAX_T_FOLLOW)
     relaxed_profile = toggle.custom_personalities and self.get_value("RelaxedPersonalityProfile")
     toggle.relaxed_jerk_acceleration = self.get_value("RelaxedJerkAcceleration", cast=float, condition=relaxed_profile, conversion=0.01, minimum=0.25, maximum=2.0)
     toggle.relaxed_jerk_deceleration = self.get_value("RelaxedJerkDeceleration", cast=float, condition=relaxed_profile, conversion=0.01, minimum=0.25, maximum=2.0)
-    toggle.relaxed_jerk_danger = self.get_value("RelaxedJerkDanger", cast=float, condition=relaxed_profile, conversion=0.01, minimum=0.25, maximum=2.0)
+    toggle.relaxed_jerk_danger = self.get_value("RelaxedJerkDanger", cast=float, condition=relaxed_profile, conversion=0.01, minimum=0.01, maximum=2.0)
     toggle.relaxed_jerk_speed = self.get_value("RelaxedJerkSpeed", cast=float, condition=relaxed_profile, conversion=0.01, minimum=0.25, maximum=2.0)
     toggle.relaxed_jerk_speed_decrease = self.get_value("RelaxedJerkSpeedDecrease", cast=float, condition=relaxed_profile, conversion=0.01, minimum=0.25, maximum=2.0)
     toggle.relaxed_follow = self.get_value("RelaxedFollow", cast=float, condition=relaxed_profile, minimum=1, maximum=MAX_T_FOLLOW)
