@@ -1158,6 +1158,8 @@ SETTING_LABELS = {
   "SteerDelay": {"decimals": 2, "name": "Advanced Lateral Tuning: Actuator Delay"},
   "SteerFriction": {"decimals": 2, "name": "Advanced Lateral Tuning: Friction"},
   "SteerKP": {"decimals": 2, "name": "Advanced Lateral Tuning: Kp Factor"},
+  "SteerKI": {"decimals": 2, "name": "Advanced Lateral Tuning: Ki Factor"},
+  "SteerKF": {"decimals": 2, "name": "Advanced Lateral Tuning: Kf Factor"},
   "SteerLatAccel": {"decimals": 2, "name": "Advanced Lateral Tuning: Lateral Acceleration"},
   "SteerRatio": {"decimals": 2, "name": "Advanced Lateral Tuning: Steer Ratio"},
   "StopAccel": {"decimals": 2, "name": "Advanced Longitudinal Tuning: Stop Acceleration", "unit": " m/s²"},
