@@ -22,7 +22,7 @@ private:
 
   std::map<QString, AbstractControl*> toggles;
 
-  QSet<QString> advancedLateralTuneKeys = {"ForceAutoTune", "ForceAutoTuneOff", "ForceTorqueController", "SteerDelay", "SteerFriction", "SteerLatAccel", "SteerKP", "SteerRatio"};
+  QSet<QString> advancedLateralTuneKeys = {"ForceAutoTune", "ForceAutoTuneOff", "ForceTorqueController", "SteerDelay", "SteerFriction", "SteerLatAccel", "SteerKP", "SteerKI", "SteerKF", "LatSmoothSecMod", "FrictionMod", "SteerRatio"};
   QSet<QString> aolKeys = {"AlwaysOnLateralLKASButton", "PauseAOLOnBrake"};
   QSet<QString> laneChangeKeys = {"LaneChangeTime", "LaneDetectionWidth", "MinimumLaneChangeSpeed", "NudgelessLaneChange", "OneLaneChange"};
   QSet<QString> lateralTuneKeys = {"NNFF", "NNFFLite", "TurnDesires"};
@@ -30,10 +30,14 @@ private:
 
   QSet<QString> parentKeys;
 
+  FrogPilotParamValueButtonControl *LatSmoothSecModToggle = nullptr;
+  FrogPilotParamValueButtonControl *FrictionModToggle = nullptr;
   FrogPilotParamValueButtonControl *steerDelayToggle = nullptr;
   FrogPilotParamValueButtonControl *steerFrictionToggle = nullptr;
   FrogPilotParamValueButtonControl *steerLatAccelToggle = nullptr;
   FrogPilotParamValueButtonControl *steerKPToggle = nullptr;
+  FrogPilotParamValueButtonControl *steerKIToggle = nullptr;
+  FrogPilotParamValueButtonControl *steerKFToggle = nullptr;
   FrogPilotParamValueButtonControl *steerRatioToggle = nullptr;
 
   FrogPilotSettingsWindow *parent = nullptr;
