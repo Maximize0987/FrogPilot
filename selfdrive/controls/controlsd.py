@@ -36,6 +36,7 @@ from openpilot.system.hardware import HARDWARE
 from openpilot.frogpilot.common import frogpilot_utilities, frogpilot_variables
 from openpilot.frogpilot.controls.lib.neural_network_feedforward import LatControlNNFF
 
+SMOOTHER = 0.06
 SOFT_DISABLE_TIME = 3  # seconds
 LDW_MIN_SPEED = 31 * CV.MPH_TO_MS
 LANE_DEPARTURE_THRESHOLD = 0.1
@@ -215,6 +216,7 @@ class Controls:
 
     self.frogpilot_toggles = frogpilot_variables.get_frogpilot_toggles()
     self.lat_smooth_seconds = frogpilot_utilities.get_model_lat_smooth_seconds(self.frogpilot_toggles.model)
+    self.lat_smooth_seconds = self.lat_smooth_seconds - SMOOTHER
     self.using_custom_torque_params = False
 
     use_nnff = frogpilot_utilities.nnff_supported(self.CP.carFingerprint) and self.frogpilot_toggles.nnff_selected
