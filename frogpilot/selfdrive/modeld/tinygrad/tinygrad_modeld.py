@@ -344,7 +344,7 @@ def main(demo=False):
   lat_smooth_seconds = frogpilot_utilities.get_model_lat_smooth_seconds(model_name)
   use_curvature_from_plan = not frogpilot_utilities.use_desired_curvature_action(model_name)
   current_speed_stop = frogpilot_utilities.use_current_speed_stop(model_name)
-  lat_smooth_seconds = lat_smooth_seconds + frogpilot_toggles.lat_smooth
+  lat_smooth_seconds = lat_smooth_seconds + frogpilot_variables.lat_smooth
   
   action_delay = 0
   if frogpilot_utilities.use_action_delay(model_name):
