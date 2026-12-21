@@ -215,6 +215,7 @@ class Controls:
 
     self.frogpilot_toggles = frogpilot_variables.get_frogpilot_toggles()
     self.lat_smooth_seconds = frogpilot_utilities.get_model_lat_smooth_seconds(self.frogpilot_toggles.model)
+    self.lat_smooth_seconds = self.lat_smooth_seconds + frogpilot_variables.lat_smooth
     self.using_custom_torque_params = False
 
     use_nnff = frogpilot_utilities.nnff_supported(self.CP.carFingerprint) and self.frogpilot_toggles.nnff_selected
