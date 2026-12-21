@@ -203,6 +203,22 @@ FrogPilotLateralPanel::FrogPilotLateralPanel(FrogPilotSettingsWindow *parent, bo
     });
   }
 
+  LatSmoothSecModToggle = static_cast<FrogPilotParamValueButtonControl*>(toggles["LatSmoothSecMod"]);
+  QObject::connect(LatSmoothSecModToggle, &FrogPilotParamValueButtonControl::buttonClicked, [parent, this]() {
+    if (FrogPilotConfirmationDialog::yesorno(tr("Reset <b>Lat Smooth Mod</b> to its default value?"), this)) {
+      params.putFloat("LatSmoothSecMod", parent->lat_smooth);
+      LatSmoothSecModToggle->refresh();
+    }
+  });
+
+  FrictionModToggle = static_cast<FrogPilotParamValueButtonControl*>(toggles["FrictionMod"]);
+  QObject::connect(FrictionModToggle, &FrogPilotParamValueButtonControl::buttonClicked, [parent, this]() {
+    if (FrogPilotConfirmationDialog::yesorno(tr("Reset <b>Friction Mod</b> to its default value?"), this)) {
+      params.putFloat("FrictionMod", parent->friction_mod);
+      FrictionModToggle->refresh();
+    }
+  });
+  
   steerDelayToggle = static_cast<FrogPilotParamValueButtonControl*>(toggles["SteerDelay"]);
   QObject::connect(steerDelayToggle, &FrogPilotParamValueButtonControl::buttonClicked, [parent, this]() {
     if (FrogPilotConfirmationDialog::yesorno(tr("Reset <b>Actuator Delay</b> to its default value?"), this)) {
@@ -227,6 +243,22 @@ FrogPilotLateralPanel::FrogPilotLateralPanel(FrogPilotSettingsWindow *parent, bo
     }
   });
 
+  steerKIToggle = static_cast<FrogPilotParamValueButtonControl*>(toggles["SteerKI"]);
+  QObject::connect(steerKIToggle, &FrogPilotParamValueButtonControl::buttonClicked, [parent, this]() {
+    if (FrogPilotConfirmationDialog::yesorno(tr("Reset <b>Ki Factor</b> to its default value?"), this)) {
+      params.putFloat("SteerKI", parent->steerKi);
+      steerKIToggle->refresh();
+    }
+  });
+
+  steerKFToggle = static_cast<FrogPilotParamValueButtonControl*>(toggles["SteerKF"]);
+  QObject::connect(steerKFToggle, &FrogPilotParamValueButtonControl::buttonClicked, [parent, this]() {
+    if (FrogPilotConfirmationDialog::yesorno(tr("Reset <b>Kf Factor</b> to its default value?"), this)) {
+      params.putFloat("SteerKF", parent->steerKf);
+      steerKFToggle->refresh();
+    }
+  });
+  
   steerLatAccelToggle = static_cast<FrogPilotParamValueButtonControl*>(toggles["SteerLatAccel"]);
   QObject::connect(steerLatAccelToggle, &FrogPilotParamValueButtonControl::buttonClicked, [parent, this]() {
     if (FrogPilotConfirmationDialog::yesorno(tr("Reset <b>Lateral Acceleration</b> to its default value?"), this)) {
@@ -256,10 +288,18 @@ void FrogPilotLateralPanel::showEvent(QShowEvent *event) {
   frogpilotToggleLevels = parent->frogpilotToggleLevels;
 
   if (parent->carDetected) {
+    LatSmoothSecModToggle->setTitle(QString(tr("Lat Smooth Mod (Default: %1)")).arg(QString::number(parent->lat_smooth, 'f', 3)));
+    LatSmoothSecModToggle->updateControl(parent->-0.2, parent->0.4);
+    FrictionModToggle->setTitle(QString(tr("Friction Mod (Default: %1)")).arg(QString::number(parent->friction_mod, 'f', 2)));
+    FrictionModToggle->updateControl(parent->friction_mod * 0.8, parent->friction_mod * 1.2);
     steerDelayToggle->setTitle(QString(tr("Actuator Delay (Default: %1)")).arg(QString::number(parent->steerActuatorDelay, 'f', 2)));
     steerFrictionToggle->setTitle(QString(tr("Friction (Default: %1)")).arg(QString::number(parent->friction, 'f', 2)));
     steerKPToggle->setTitle(QString(tr("Kp Factor (Default: %1)")).arg(QString::number(parent->steerKp, 'f', 2)));
     steerKPToggle->updateControl(parent->steerKp * 0.5, parent->steerKp * 1.5);
+    steerKIToggle->setTitle(QString(tr("Ki Factor (Default: %1)")).arg(QString::number(parent->steerKi, 'f', 2)));
+    steerKIToggle->updateControl(parent->0.05, parent->0.4);
+    steerKFToggle->setTitle(QString(tr("Kf Factor (Default: %1)")).arg(QString::number(parent->steerKp, 'f', 3)));
+    steerKFToggle->updateControl(parent->steerKf * 0.9, parent->steerKf * 1.1);
     steerLatAccelToggle->setTitle(QString(tr("Lateral Acceleration (Default: %1)")).arg(QString::number(parent->latAccelFactor, 'f', 2)));
     steerLatAccelToggle->updateControl(parent->latAccelFactor * 0.5, parent->latAccelFactor * 1.5);
     steerRatioToggle->setTitle(QString(tr("Steer Ratio (Default: %1)")).arg(QString::number(parent->steerRatio, 'f', 2)));
@@ -404,11 +444,27 @@ void FrogPilotLateralPanel::updateToggles() {
       setVisible &= parent->steerActuatorDelay != 0;
     }
 
+    else if (key == "LatSmoothSecMod") {
+      setVisible &= parent->lat_smooth != 1;
+    }
+
+    else if (key == "FrictionMod") {
+      setVisible &= parent->friction_mod != 0;
+    }
+
+    else if (key == "SteerKI") {
+      setVisible &= parent->steerKi != 0;
+    }
+
+    else if (key == "SteerKF") {
+      setVisible &= parent->steerKf != 0;
+    }
+      
     else if (key == "SteerFriction") {
       setVisible &= parent->friction != 0;
       setVisible &= parent->hasAutoTune ? forcingAutoTuneOff : !forcingAutoTune;
       setVisible &= parent->isTorqueCar || forcingTorqueController;
-      setVisible &= !usingNNFF;
+      //setVisible &= !usingNNFF;
     }
 
     else if (key == "SteerKP") {
@@ -421,7 +477,7 @@ void FrogPilotLateralPanel::updateToggles() {
       setVisible &= parent->latAccelFactor != 0;
       setVisible &= parent->hasAutoTune ? forcingAutoTuneOff : !forcingAutoTune;
       setVisible &= parent->isTorqueCar || forcingTorqueController;
-      setVisible &= !usingNNFF;
+      //setVisible &= !usingNNFF;
     }
 
     else if (key == "SteerRatio") {
