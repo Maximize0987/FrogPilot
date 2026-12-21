@@ -587,6 +587,10 @@ std::unordered_map<std::string, uint32_t> keys = {
     {"WeatherToken", PERSISTENT | DONT_LOG},
     {"WheelIcon", PERSISTENT},
     {"WheelSpeed", PERSISTENT},
+    {"LatSmoothSecMod", PERSISTENT},
+    {"FrictionMod", PERSISTENT},
+    {"SteerKI", PERSISTENT},
+    {"SteerKF", PERSISTENT},
 };
 
 } // namespace
