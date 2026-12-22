@@ -62,11 +62,15 @@ public:
   float startAccel = 0;
   float steerActuatorDelay = 0;
   float steerKp = 0;
+  float steerKi = 0;
+  float steerKf = 0;
   float steerRatio = 0;
   float stopAccel = 0;
   float stoppingDecelRate = 0;
   float vEgoStarting = 0;
   float vEgoStopping = 0;
+  float lat_smooth = 0;
+  float friction_mod = 0;
 
   int tuningLevel = 0;
 
