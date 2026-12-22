@@ -1799,6 +1799,8 @@ class FrogPilotVariables:
     startAccel = CP.startAccel
     steerActuatorDelay = CP.steerActuatorDelay
     steerKp = CP.lateralTuning.torque.kp
+    steerKi = CP.lateralTuning.torque.ki
+    steerKf = CP.lateralTuning.torque.kf
     steerRatio = CP.steerRatio
     stopAccel = CP.stopAccel
     toggle.stoppingDecelRate = CP.stoppingDecelRate
@@ -1810,7 +1812,8 @@ class FrogPilotVariables:
     toggle.has_distance_button |= toggle.has_sdsu and not CP.flags & ToyotaFlags.RADAR_CAN_FILTER.value
     toggle.vEgoStarting = CP.vEgoStarting
     toggle.vEgoStopping = CP.vEgoStopping
-
+    lat_smooth = CP.lat_smooth
+    friction_mod = CP.friction_mod
     toggle.has_auto_tune = toggle.car_make in torqued.ALLOWED_CARS and is_torque_car
 
     msg_bytes = params.get("LiveTorqueParameters")
