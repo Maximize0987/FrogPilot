@@ -1593,10 +1593,10 @@ frogpilot_default_params: list[tuple[str, str | bytes, int, str]] = [
   ("WeatherPresets", "0", 2, "0"),
   ("WeatherToken", "", 2, ""),
   ("WheelIcon", "frog", 0, "stock"),
-  ("WheelSpeed", "0", 2, "0")
-  ("LatSmoothSecMod", "0.0", 2, "0.0") 
-  ("FrictionMod", "1.0", 2, "1.0") 
-  ("SteerKI", "0.3", 2, "0.3") 
+  ("WheelSpeed", "0", 2, "0"),
+  ("LatSmoothSecMod", "0.0", 2, "0.0"), 
+  ("FrictionMod", "1.0", 2, "1.0"), 
+  ("SteerKI", "0.3", 2, "0.3"), 
   ("SteerKF", "0.0", 2, "0.0") 
 ]
 
