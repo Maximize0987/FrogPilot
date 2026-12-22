@@ -376,19 +376,27 @@ void FrogPilotSettingsWindow::updateVariables() {
     startAccel = CP.getStartAccel();
     steerActuatorDelay = CP.getSteerActuatorDelay();
     steerKp = isTorqueCar ? CP.getLateralTuning().getTorque().getKp() : 0.0;
+    steerKi = isTorqueCar ? CP.getLateralTuning().getTorque().getKi() : 0.0;
+    steerKf = isTorqueCar ? CP.getLateralTuning().getTorque().getKf() : 0.0;
     steerRatio = CP.getSteerRatio();
     stopAccel = CP.getStopAccel();
     stoppingDecelRate = CP.getStoppingDecelRate();
     subaruSNG = frogpilot_toggles.value("subaru_sng").toBool();
     vEgoStarting = CP.getVEgoStarting();
     vEgoStopping = CP.getVEgoStopping();
-
+    lat_smooth = CP.getlat_smooth();
+    friction_mod = CP.getfriction_mod();
+      
     std::vector<std::pair<std::string, float>> stockValues = {
       {"LongitudinalActuatorDelay", longitudinalActuatorDelay},
       {"StartAccel", startAccel},
       {"SteerDelay", steerActuatorDelay},
       {"SteerFriction", friction},
       {"SteerKP", steerKp},
+      {"SteerKI", steerKi},
+      {"SteerKF", steerKf},
+      {"LatSmoothSecMod", lat_smooth},
+      {"FrictionMod", friction_mod},
       {"SteerLatAccel", latAccelFactor},
       {"SteerRatio", steerRatio},
       {"StopAccel", stopAccel},
