@@ -289,7 +289,7 @@ void FrogPilotLateralPanel::showEvent(QShowEvent *event) {
 
   if (parent->carDetected) {
     LatSmoothSecModToggle->setTitle(QString(tr("Lat Smooth Mod (Default: %1)")).arg(QString::number(parent->lat_smooth, 'f', 3)));
-    LatSmoothSecModToggle->updateControl(parent->-0.2, parent->0.4);
+    LatSmoothSecModToggle->updateControl(parent->lat_smooth - 0.2, parent->lat_smooth + 0.4);
     FrictionModToggle->setTitle(QString(tr("Friction Mod (Default: %1)")).arg(QString::number(parent->friction_mod, 'f', 2)));
     FrictionModToggle->updateControl(parent->friction_mod * 0.8, parent->friction_mod * 1.2);
     steerDelayToggle->setTitle(QString(tr("Actuator Delay (Default: %1)")).arg(QString::number(parent->steerActuatorDelay, 'f', 2)));
@@ -297,7 +297,7 @@ void FrogPilotLateralPanel::showEvent(QShowEvent *event) {
     steerKPToggle->setTitle(QString(tr("Kp Factor (Default: %1)")).arg(QString::number(parent->steerKp, 'f', 2)));
     steerKPToggle->updateControl(parent->steerKp * 0.5, parent->steerKp * 1.5);
     steerKIToggle->setTitle(QString(tr("Ki Factor (Default: %1)")).arg(QString::number(parent->steerKi, 'f', 2)));
-    steerKIToggle->updateControl(parent->0.05, parent->0.4);
+    steerKIToggle->updateControl(parent->steerKi * 0.165, parent->steerKi * 1.34);
     steerKFToggle->setTitle(QString(tr("Kf Factor (Default: %1)")).arg(QString::number(parent->steerKp, 'f', 3)));
     steerKFToggle->updateControl(parent->steerKf * 0.9, parent->steerKf * 1.1);
     steerLatAccelToggle->setTitle(QString(tr("Lateral Acceleration (Default: %1)")).arg(QString::number(parent->latAccelFactor, 'f', 2)));
