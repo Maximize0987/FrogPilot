@@ -470,7 +470,7 @@ void AnnotatedCameraWidget::drawLead(QPainter &painter, float d_rel, float v_rel
   painter.setBrush(QColor(marker_color.red(), marker_color.green(), marker_color.blue(), fillAlpha));
   painter.drawPolygon(chevron, std::size(chevron));
 
-  frogpilot_nvg->paintLeadMetrics(painter, adjacent, chevron, d_rel, v_lead);
+  frogpilot_nvg->paintLeadMetrics(painter, adjacent, chevron, d_rel, v_lead, v_rel);
 
   painter.restore();
 }

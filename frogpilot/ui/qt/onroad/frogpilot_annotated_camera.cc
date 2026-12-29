@@ -629,16 +629,17 @@ void FrogPilotAnnotatedCameraWidget::paintCurveSpeedControl(QPainter &p) {
   p.restore();
 }
 
-void FrogPilotAnnotatedCameraWidget::paintLeadMetrics(QPainter &p, bool adjacent, QPointF *chevron, float leadDistance, float vLead) {
+void FrogPilotAnnotatedCameraWidget::paintLeadMetrics(QPainter &p, bool adjacent, QPointF *chevron, float leadDistance, float vLead, float vRel) {
   if (!frogpilot_toggles.value(QLatin1String("lead_info")).toBool()) {
     return;
   }
 
   float leadSpeed = std::max(vLead, 0.0f);
-  //float v_rel = lead_data.getVRel();
-  
+  int relativeSpeed = qRound(vRel * speedConversionMetrics);
+
   QString distanceString = QString::number(qRound(leadDistance * distanceConversion));
   QString speedString = QString::number(qRound(leadSpeed * speedConversionMetrics));
+  QString relativeSpeedString = (relativeSpeed > 0 ? "+" : "") + QString::number(relativeSpeed);
 
   QStringList textLines;
   textLines.reserve(3);
@@ -652,7 +653,7 @@ void FrogPilotAnnotatedCameraWidget::paintLeadMetrics(QPainter &p, bool adjacent
     } else {
       textLines.append(distanceString + leadDistanceUnit);
     }
-    textLines.append(speedString + leadSpeedUnit);
+    textLines.append(relativeSpeedString + leadSpeedUnit);
 
     float timeGap = leadDistance / std::max(vEgo, 1.0f);
     textLines.append(tr("%1 s").arg(QString::number(timeGap, 'f', 2)));
