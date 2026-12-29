@@ -36,7 +36,6 @@ from openpilot.system.hardware import HARDWARE
 from openpilot.frogpilot.common import frogpilot_utilities, frogpilot_variables
 from openpilot.frogpilot.controls.lib.neural_network_feedforward import LatControlNNFF
 
-SMOOTHER = 0.04
 SOFT_DISABLE_TIME = 3  # seconds
 LDW_MIN_SPEED = 31 * CV.MPH_TO_MS
 LANE_DEPARTURE_THRESHOLD = 0.1
@@ -215,8 +214,8 @@ class Controls:
     self.frogpilot_events = Events(frogpilot=True)
 
     self.frogpilot_toggles = frogpilot_variables.get_frogpilot_toggles()
-    self.lat_smooth_seconds = frogpilot_utilities.get_model_lat_smooth_seconds(self.frogpilot_toggles.model)
-    self.lat_smooth_seconds = self.lat_smooth_seconds - SMOOTHER
+    self.model_lat_smooth_seconds = frogpilot_utilities.get_model_lat_smooth_seconds(self.frogpilot_toggles.model)
+    self.lat_smooth_seconds = self.model_lat_smooth_seconds - self.frogpilot_toggles.steer_smoother_controls
     self.using_custom_torque_params = False
 
     use_nnff = frogpilot_utilities.nnff_supported(self.CP.carFingerprint) and self.frogpilot_toggles.nnff_selected
@@ -711,6 +710,7 @@ class Controls:
         lat_delay = self.sm["liveDelay"].lateralDelay + self.lat_smooth_seconds
       else:
         lat_delay = self.CP.steerActuatorDelay + frogpilot_variables.LATERAL_DELAY_OFFSET + self.lat_smooth_seconds
+      lat_delay = max(lat_delay, frogpilot_variables.MIN_LATERAL_DELAY)
 
       actuators.curvature = self.desired_curvature
       steer, steeringAngleDeg, lac_log = self.LaC.update(CC.latActive, CS, self.VM, lp,
@@ -820,6 +820,7 @@ class Controls:
 
     # Update FrogPilot variables
     self.frogpilot_toggles = frogpilot_variables.get_frogpilot_toggles(self.sm)
+    self.lat_smooth_seconds = self.model_lat_smooth_seconds - self.frogpilot_toggles.steer_smoother_controls
 
   def publish_logs(self, CS, start_time, CC, lac_log):
     """Send actuators and hud commands to the car, send controlsstate and MPC logging"""

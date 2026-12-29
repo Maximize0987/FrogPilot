@@ -32,7 +32,6 @@ from openpilot.frogpilot.common import frogpilot_paths, frogpilot_utilities, fro
 PROCESS_NAME = "frogpilot.selfdrive.modeld.tinygrad.tinygrad_modeld"
 SEND_RAW_PRED = os.getenv('SEND_RAW_PRED')
 
-SMOOTHER = 0.04
 LONG_SMOOTH_SECONDS = 0.3
 MIN_LAT_CONTROL_SPEED = 0.3
 MIN_STABLE_DELAY = 0.3
@@ -341,8 +340,7 @@ def main(demo=False):
 
   model_name = frogpilot_toggles.model
   combined_model = frogpilot_utilities.is_combined_model(model_name)
-  lat_smooth_seconds = frogpilot_utilities.get_model_lat_smooth_seconds(model_name)
-  lat_smooth_seconds = lat_smooth_seconds - SMOOTHER
+  model_lat_smooth_seconds = frogpilot_utilities.get_model_lat_smooth_seconds(model_name)
   use_curvature_from_plan = not frogpilot_utilities.use_desired_curvature_action(model_name)
   current_speed_stop = frogpilot_utilities.use_current_speed_stop(model_name)
 
@@ -462,7 +460,8 @@ def main(demo=False):
     is_rhd = sm["driverMonitoringState"].isRHD
     frame_id = sm["roadCameraState"].frameId
     v_ego = max(sm["carState"].vEgo, 0.)
-    lat_delay = sm["liveDelay"].lateralDelay + lat_smooth_seconds
+    lat_smooth_seconds = model_lat_smooth_seconds - frogpilot_toggles.steer_smoother_model
+    lat_delay = max(sm["liveDelay"].lateralDelay + lat_smooth_seconds, frogpilot_variables.MIN_LATERAL_DELAY)
     print(f"smooth value: {lat_smooth_seconds}")
     lateral_control_params = np.array([v_ego, lat_delay], dtype=np.float32)
     # TODO this needs more thought, use .2s extra for now to estimate other delays
