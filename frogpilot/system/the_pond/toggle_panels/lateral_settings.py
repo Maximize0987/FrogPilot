@@ -72,6 +72,10 @@ def reboot_when_started(context, old_value, new_value):
   return context.started
 
 
+def steer_ki_visible(context):
+  return context.level_reason("SteerKI") or steer_kp_visible(context)
+
+
 def steer_kp_visible(context):
   torque_steering = context.is_torque_car or is_forcing_torque_controller(context) or is_using_nnff(context)
 
@@ -153,13 +157,27 @@ ROWS = [
   },
   {
     "buttons": ("Reset",),
+    "description": ("<b>How strongly openpilot keeps adding steering to fix an error that lingers, such as drifting to one side on a crowned " +
+                    "road or in a long curve.</b><br><br>Raise it if your car stays off to one side for too long. Lower it if your car slowly " +
+                    "weaves from side to side. openpilot never changes this one on its own."),
+    "key": "SteerKI",
+    "order": 3,
+    "path": ("Driving Controls", "STEERING", "Advanced Lateral Tuning"),
+    "reset_confirm": {"cancel": "Cancel", "confirm": "Reset", "text": "Reset <b>Ki Factor</b> to its default value?"},
+    "title": "Ki Factor (Default: 0.300)",
+    "value": rows.number(0.05, 0.4, 0.005),
+    "visible": steer_ki_visible,
+    "widget": "value_buttons"
+  },
+  {
+    "buttons": ("Reset",),
     "current": lambda context: rows.tuning_value(context, "SteerLatAccel", context.lat_accel_factor),
     "default": lambda context: context.lat_accel_factor,
     "description": ("<b>How much steering effort openpilot uses to turn your car, where lower values make it steer harder and higher values make it " +
                     "steer more gently.</b><br><br>Lower it if your car drifts wide in curves. Raise it if the car turns in more sharply than you " +
                     "want."),
     "key": "SteerLatAccel",
-    "order": 3,
+    "order": 4,
     "path": ("Driving Controls", "STEERING", "Advanced Lateral Tuning"),
     "reset_confirm": {"cancel": "Cancel", "confirm": "Reset", "text": "Reset <b>Lateral Acceleration</b> to its default value?"},
     "title": lambda context: rows.car_title(context, "Lateral Acceleration", context.lat_accel_factor),
@@ -175,7 +193,7 @@ ROWS = [
                     "further for the same corner.</b><br><br>Lower it if openpilot feels twitchy or keeps overshooting the middle of the lane. Raise " +
                     "it if openpilot reacts too slowly and lets the car drift wide. openpilot learns this on its own by default."),
     "key": "SteerRatio",
-    "order": 4,
+    "order": 5,
     "path": ("Driving Controls", "STEERING", "Advanced Lateral Tuning"),
     "reset_confirm": {"cancel": "Cancel", "confirm": "Reset", "text": "Reset <b>Steer Ratio</b> to its default value?"},
     "title": lambda context: rows.car_title(context, "Steer Ratio", context.steer_ratio),
@@ -189,7 +207,7 @@ ROWS = [
                     "that looks less far ahead. Lower it for smoother, slower steering that looks further ahead. 0.000 keeps the model's own " +
                     "smoothing. Most models smooth over 0.10 seconds, so 0.100 or higher usually turns the smoothing off completely."),
     "key": "SteerSmoother",
-    "order": 5,
+    "order": 6,
     "path": ("Driving Controls", "STEERING", "Advanced Lateral Tuning"),
     "reset_confirm": {"cancel": "Cancel", "confirm": "Reset", "text": "Reset <b>Smoother</b> to its default value?"},
     "title": "Smoother (Default: 0.000)",
@@ -201,7 +219,7 @@ ROWS = [
     "description": ("<b>Let openpilot work out its own steering values on a car that doesn't do this automatically.</b><br><br>What openpilot learns " +
                     "replaces the numbers you set, so those rows disappear while this is on."),
     "key": "ForceAutoTune",
-    "order": 6,
+    "order": 7,
     "path": ("Driving Controls", "STEERING", "Advanced Lateral Tuning"),
     "title": "Force Auto-Tune On",
     "visible": force_auto_tune_visible,
@@ -211,7 +229,7 @@ ROWS = [
     "description": ("<b>Use the friction, lateral acceleration, and steer ratio you set instead of the values openpilot works out on its " +
                     "own.</b><br><br>Only offered on cars that normally tune themselves."),
     "key": "ForceAutoTuneOff",
-    "order": 7,
+    "order": 8,
     "path": ("Driving Controls", "STEERING", "Advanced Lateral Tuning"),
     "title": "Force Auto-Tune Off",
     "visible": lambda context: context.level_reason("ForceAutoTuneOff") or context.car_reason(context.has_auto_tune),
@@ -222,7 +240,7 @@ ROWS = [
                     "curves.</b><br><br>Only offered on cars that don't already steer this way. Changing this while driving asks you to reboot."),
     "key": "ForceTorqueController",
     "on_change": reboot_when_started,
-    "order": 8,
+    "order": 9,
     "path": ("Driving Controls", "STEERING", "Advanced Lateral Tuning"),
     "title": "Force Torque Controller",
     "visible": force_torque_controller_visible,

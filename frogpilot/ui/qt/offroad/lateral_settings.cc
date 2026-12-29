@@ -35,6 +35,7 @@ FrogPilotLateralPanel::FrogPilotLateralPanel(FrogPilotSettingsWindow *parent, bo
     {"SteerDelay", tr("Actuator Delay"), tr("<b>How long your car takes to respond after openpilot turns the wheel.</b><br><br>Raise it if your car reacts late. Lower it if the steering feels jumpy. openpilot learns this on its own by default."), ""},
     {"SteerFriction", tr("Friction"), tr("<b>How much extra effort openpilot uses to get the wheel moving off center.</b><br><br>Raise it if the wheel sticks near center and openpilot is slow to start correcting. Lower it if the wheel jitters on a straight road."), ""},
     {"SteerKP", tr("Kp Factor"), tr("<b>How hard openpilot pushes the wheel to pull your car back to the middle of the lane.</b><br><br>Raise it if your car sits off to one side or is slow to come back. Lower it if the wheel feels twitchy or keeps overshooting. openpilot never changes this one on its own."), ""},
+    {"SteerKI", tr("Ki Factor (Default: 0.300)"), tr("<b>How strongly openpilot keeps adding steering to fix an error that lingers, such as drifting to one side on a crowned road or in a long curve.</b><br><br>Raise it if your car stays off to one side for too long. Lower it if your car slowly weaves from side to side. openpilot never changes this one on its own."), ""},
     {"SteerLatAccel", tr("Lateral Acceleration"), tr("<b>How much steering effort openpilot uses to turn your car, where lower values make it steer harder and higher values make it steer more gently.</b><br><br>Lower it if your car drifts wide in curves. Raise it if the car turns in more sharply than you want."), ""},
     {"SteerRatio", tr("Steer Ratio"), tr("<b>How far your steering wheel turns to swing the front wheels a set amount, where raising it makes openpilot turn the wheel further for the same corner.</b><br><br>Lower it if openpilot feels twitchy or keeps overshooting the middle of the lane. Raise it if openpilot reacts too slowly and lets the car drift wide. openpilot learns this on its own by default."), ""},
     {"SteerSmoother", tr("Smoother (Default: 0.000)"), tr("<b>How much of the driving model's steering smoothing time to take away.</b><br><br>Raise it for quicker, sharper steering that looks less far ahead. Lower it for smoother, slower steering that looks further ahead. 0.000 keeps the model's own smoothing. Most models smooth over 0.10 seconds, so 0.100 or higher usually turns the smoothing off completely."), ""},
@@ -77,6 +78,9 @@ FrogPilotLateralPanel::FrogPilotLateralPanel(FrogPilotSettingsWindow *parent, bo
     } else if (param == "SteerKP" || param == "SteerLatAccel" || param == "SteerRatio") {
       std::vector<QString> resetButton{tr("Reset")};
       lateralToggle = new FrogPilotParamValueButtonControl(param, title, desc, icon, 0, 0, QString(), std::map<float, QString>(), 0.01, false, {}, resetButton, false);
+    } else if (param == "SteerKI") {
+      std::vector<QString> resetButton{tr("Reset")};
+      lateralToggle = new FrogPilotParamValueButtonControl(param, title, desc, icon, 0.05, 0.4, QString(), std::map<float, QString>(), 0.005, false, {}, resetButton, false);
     } else if (param == "SteerSmoother") {
       std::vector<QString> resetButton{tr("Reset")};
       lateralToggle = new FrogPilotParamValueButtonControl(param, title, desc, icon, -0.2, 0.4, QString(), std::map<float, QString>(), 0.005, false, {}, resetButton, false);
@@ -204,6 +208,14 @@ FrogPilotLateralPanel::FrogPilotLateralPanel(FrogPilotSettingsWindow *parent, bo
     if (FrogPilotConfirmationDialog::yesorno(tr("Reset <b>Friction</b> to its default value?"), this)) {
       params.putFloat("SteerFriction", parent->friction);
       steerFrictionToggle->refresh();
+    }
+  });
+
+  steerKIToggle = static_cast<FrogPilotParamValueButtonControl*>(toggles["SteerKI"]);
+  QObject::connect(steerKIToggle, &FrogPilotParamValueButtonControl::buttonClicked, [this]() {
+    if (FrogPilotConfirmationDialog::yesorno(tr("Reset <b>Ki Factor</b> to its default value?"), this)) {
+      params.putFloat("SteerKI", 0.3);
+      steerKIToggle->refresh();
     }
   });
 
@@ -407,7 +419,7 @@ void FrogPilotLateralPanel::updateToggles() {
       //setVisible &= !usingNNFF;
     }
 
-    else if (key == "SteerKP") {
+    else if (key == "SteerKI" || key == "SteerKP") {
       setVisible &= parent->steerKp != 0;
       setVisible &= parent->isTorqueCar || forcingTorqueController || usingNNFF;
       setVisible &= !parent->isAngleCar;

@@ -816,6 +816,7 @@ class Controls:
       self.experimental_mode = self.experimental_mode_param or self.sm['frogpilotPlan'].experimentalMode
 
     if hasattr(self.LaC, "pid") and self.CP.lateralTuning.which() != "pid":
+      self.LaC.pid._k_i = self.frogpilot_toggles.steerKi
       self.LaC.pid._k_p = self.frogpilot_toggles.steerKp
 
     # Update FrogPilot variables

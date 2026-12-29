@@ -1158,6 +1158,7 @@ SETTING_LABELS = {
   "StaticPedalsOnUI": {"name": "Gas / Brake Pedal Indicators (Static)"},
   "SteerDelay": {"decimals": 2, "name": "Advanced Lateral Tuning: Actuator Delay"},
   "SteerFriction": {"decimals": 2, "name": "Advanced Lateral Tuning: Friction"},
+  "SteerKI": {"decimals": 3, "name": "Advanced Lateral Tuning: Ki Factor"},
   "SteerKP": {"decimals": 2, "name": "Advanced Lateral Tuning: Kp Factor"},
   "SteerLatAccel": {"decimals": 2, "name": "Advanced Lateral Tuning: Lateral Acceleration"},
   "SteerRatio": {"decimals": 2, "name": "Advanced Lateral Tuning: Steer Ratio"},
@@ -1555,6 +1556,7 @@ frogpilot_default_params: list[tuple[str, str | bytes, int, str]] = [
   ("SteerDelayStock", "", 3, ""),
   ("SteerFriction", "", 3, ""),
   ("SteerFrictionStock", "", 3, ""),
+  ("SteerKI", "0.3", 3, "0.3"),
   ("SteerKP", "", 3, ""),
   ("SteerKPStock", "", 3, ""),
   ("SteerLatAccel", "", 3, ""),
@@ -1795,6 +1797,7 @@ class FrogPilotVariables:
     pcm_cruise = CP.pcmCruise
     startAccel = CP.startAccel
     steerActuatorDelay = CP.steerActuatorDelay
+    steerKi = CP.lateralTuning.torque.ki
     steerKp = CP.lateralTuning.torque.kp
     steerRatio = CP.steerRatio
     stopAccel = CP.stopAccel
@@ -1854,6 +1857,7 @@ class FrogPilotVariables:
     toggle.use_custom_steerActuatorDelay = bool(round(toggle.steerActuatorDelay, 6) != round(steerActuatorDelay, 6))
     toggle.friction = self.get_value("SteerFriction", cast=float, condition=advanced_lateral_tuning and self.params.get_float("SteerFriction") != 0, default=friction, minimum=min(friction, 0.01), maximum=1.0)
     toggle.use_custom_friction = (bool(round(toggle.friction, 6) != round(friction, 6)) and is_torque_car and not toggle.has_auto_tune and not toggle.force_auto_tune) or toggle.force_auto_tune_off
+    toggle.steerKi = [[0], [self.get_value("SteerKI", cast=float, condition=is_torque_car and not is_angle_car and advanced_lateral_tuning, default=steerKi, minimum=0.05, maximum=0.4)]]
     toggle.steerKp = [[0], [self.get_value("SteerKP", cast=float, condition=is_torque_car and not is_angle_car and advanced_lateral_tuning and self.params.get_float("SteerKP") != 0, default=steerKp, minimum=steerKp * 0.5, maximum=steerKp * 1.5)]]
     toggle.latAccelFactor = self.get_value("SteerLatAccel", cast=float, condition=advanced_lateral_tuning and self.params.get_float("SteerLatAccel") != 0, default=latAccelFactor, minimum=latAccelFactor * 0.5, maximum=latAccelFactor * 1.5)
     toggle.use_custom_latAccelFactor = (bool(round(toggle.latAccelFactor, 6) != round(latAccelFactor, 6)) and is_torque_car and not toggle.has_auto_tune and not toggle.force_auto_tune) or toggle.force_auto_tune_off

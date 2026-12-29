@@ -543,6 +543,7 @@ std::unordered_map<std::string, uint32_t> keys = {
     {"SteerDelayStock", PERSISTENT},
     {"SteerFriction", PERSISTENT},
     {"SteerFrictionStock", PERSISTENT},
+    {"SteerKI", PERSISTENT},
     {"SteerKP", PERSISTENT},
     {"SteerKPStock", PERSISTENT},
     {"SteerLatAccel", PERSISTENT},
