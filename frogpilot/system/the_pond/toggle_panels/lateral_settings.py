@@ -185,37 +185,23 @@ ROWS = [
   },
   {
     "buttons": ("Reset",),
-    "description": ("<b>How much of the driving model's steering smoothing time openpilot leaves out when it works out how late your car's " +
-                    "steering responds.</b><br><br>Raise it to make openpilot assume the steering responds sooner. Lower it to make it assume the " +
-                    "steering responds later. It only affects cars that steer by torque."),
-    "key": "SteerSmootherControls",
+    "description": ("<b>How much of the driving model's steering smoothing time to take away.</b><br><br>Raise it for quicker, sharper steering " +
+                    "that looks less far ahead. Lower it for smoother, slower steering that looks further ahead. 0.000 keeps the model's own " +
+                    "smoothing. Most models smooth over 0.10 seconds, so 0.100 or higher usually turns the smoothing off completely."),
+    "key": "SteerSmoother",
     "order": 5,
     "path": ("Driving Controls", "STEERING", "Advanced Lateral Tuning"),
-    "reset_confirm": {"cancel": "Cancel", "confirm": "Reset", "text": "Reset <b>Smoother (Controls)</b> to its default value?"},
-    "title": "Smoother (Controls) (Default: 0.04)",
-    "value": rows.number(-0.2, 0.4, 0.01),
-    "visible": lambda context: context.level_reason("SteerSmootherControls") or context.car_reason(not context.is_angle_car),
-    "widget": "value_buttons"
-  },
-  {
-    "buttons": ("Reset",),
-    "description": ("<b>How much of the driving model's steering smoothing time to take away.</b><br><br>Raise it for quicker, sharper steering " +
-                    "that looks less far ahead. Lower it for smoother, slower steering that looks further ahead. Most models smooth over 0.10 " +
-                    "seconds, so 0.10 or higher usually turns the smoothing off completely. Classic models don't use it."),
-    "key": "SteerSmootherModel",
-    "order": 6,
-    "path": ("Driving Controls", "STEERING", "Advanced Lateral Tuning"),
-    "reset_confirm": {"cancel": "Cancel", "confirm": "Reset", "text": "Reset <b>Smoother (Model)</b> to its default value?"},
-    "title": "Smoother (Model) (Default: 0.04)",
-    "value": rows.number(-0.2, 0.4, 0.01),
-    "visible": lambda context: context.level_reason("SteerSmootherModel"),
+    "reset_confirm": {"cancel": "Cancel", "confirm": "Reset", "text": "Reset <b>Smoother</b> to its default value?"},
+    "title": "Smoother (Default: 0.000)",
+    "value": rows.number(-0.2, 0.4, 0.005),
+    "visible": lambda context: context.level_reason("SteerSmoother"),
     "widget": "value_buttons"
   },
   {
     "description": ("<b>Let openpilot work out its own steering values on a car that doesn't do this automatically.</b><br><br>What openpilot learns " +
                     "replaces the numbers you set, so those rows disappear while this is on."),
     "key": "ForceAutoTune",
-    "order": 7,
+    "order": 6,
     "path": ("Driving Controls", "STEERING", "Advanced Lateral Tuning"),
     "title": "Force Auto-Tune On",
     "visible": force_auto_tune_visible,
@@ -225,7 +211,7 @@ ROWS = [
     "description": ("<b>Use the friction, lateral acceleration, and steer ratio you set instead of the values openpilot works out on its " +
                     "own.</b><br><br>Only offered on cars that normally tune themselves."),
     "key": "ForceAutoTuneOff",
-    "order": 8,
+    "order": 7,
     "path": ("Driving Controls", "STEERING", "Advanced Lateral Tuning"),
     "title": "Force Auto-Tune Off",
     "visible": lambda context: context.level_reason("ForceAutoTuneOff") or context.car_reason(context.has_auto_tune),
@@ -236,7 +222,7 @@ ROWS = [
                     "curves.</b><br><br>Only offered on cars that don't already steer this way. Changing this while driving asks you to reboot."),
     "key": "ForceTorqueController",
     "on_change": reboot_when_started,
-    "order": 9,
+    "order": 8,
     "path": ("Driving Controls", "STEERING", "Advanced Lateral Tuning"),
     "title": "Force Torque Controller",
     "visible": force_torque_controller_visible,

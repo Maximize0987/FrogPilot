@@ -22,7 +22,7 @@ private:
 
   std::map<QString, AbstractControl*> toggles;
 
-  QSet<QString> advancedLateralTuneKeys = {"ForceAutoTune", "ForceAutoTuneOff", "ForceTorqueController", "SteerDelay", "SteerFriction", "SteerLatAccel", "SteerKP", "SteerRatio", "SteerSmootherControls", "SteerSmootherModel"};
+  QSet<QString> advancedLateralTuneKeys = {"ForceAutoTune", "ForceAutoTuneOff", "ForceTorqueController", "SteerDelay", "SteerFriction", "SteerLatAccel", "SteerKP", "SteerRatio", "SteerSmoother"};
   QSet<QString> aolKeys = {"AlwaysOnLateralLKASButton", "PauseAOLOnBrake"};
   QSet<QString> laneChangeKeys = {"LaneChangeTime", "LaneDetectionWidth", "MinimumLaneChangeSpeed", "NudgelessLaneChange", "OneLaneChange"};
   QSet<QString> lateralTuneKeys = {"NNFF", "NNFFLite", "TurnDesires"};
@@ -35,8 +35,7 @@ private:
   FrogPilotParamValueButtonControl *steerLatAccelToggle = nullptr;
   FrogPilotParamValueButtonControl *steerKPToggle = nullptr;
   FrogPilotParamValueButtonControl *steerRatioToggle = nullptr;
-  FrogPilotParamValueButtonControl *steerSmootherControlsToggle = nullptr;
-  FrogPilotParamValueButtonControl *steerSmootherModelToggle = nullptr;
+  FrogPilotParamValueButtonControl *steerSmootherToggle = nullptr;
 
   FrogPilotSettingsWindow *parent = nullptr;
 

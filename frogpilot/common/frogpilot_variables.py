@@ -1161,8 +1161,7 @@ SETTING_LABELS = {
   "SteerKP": {"decimals": 2, "name": "Advanced Lateral Tuning: Kp Factor"},
   "SteerLatAccel": {"decimals": 2, "name": "Advanced Lateral Tuning: Lateral Acceleration"},
   "SteerRatio": {"decimals": 2, "name": "Advanced Lateral Tuning: Steer Ratio"},
-  "SteerSmootherControls": {"decimals": 2, "name": "Advanced Lateral Tuning: Smoother (Controls)"},
-  "SteerSmootherModel": {"decimals": 2, "name": "Advanced Lateral Tuning: Smoother (Model)"},
+  "SteerSmoother": {"decimals": 3, "name": "Advanced Lateral Tuning: Smoother"},
   "StopAccel": {"decimals": 2, "name": "Advanced Longitudinal Tuning: Stop Acceleration", "unit": " m/s²"},
   "StoppedTimer": {"name": "Stopped Timer"},
   "StoppingDecelRate": {"decimals": 3, "name": "Advanced Longitudinal Tuning: Stopping Rate", "unit": " m/s²/s"},
@@ -1562,8 +1561,7 @@ frogpilot_default_params: list[tuple[str, str | bytes, int, str]] = [
   ("SteerLatAccelStock", "", 3, ""),
   ("SteerRatio", "", 3, ""),
   ("SteerRatioStock", "", 3, ""),
-  ("SteerSmootherControls", "0.04", 3, "0.04"),
-  ("SteerSmootherModel", "0.04", 3, "0.04"),
+  ("SteerSmoother", "0.0", 3, "0.0"),
   ("StopAccel", "", 3, ""),
   ("StopAccelStock", "", 3, ""),
   ("StoppedTimer", "0", 1, "0"),
@@ -1861,8 +1859,7 @@ class FrogPilotVariables:
     toggle.use_custom_latAccelFactor = (bool(round(toggle.latAccelFactor, 6) != round(latAccelFactor, 6)) and is_torque_car and not toggle.has_auto_tune and not toggle.force_auto_tune) or toggle.force_auto_tune_off
     toggle.steerRatio = self.get_value("SteerRatio", cast=float, condition=advanced_lateral_tuning and self.params.get_float("SteerRatio") != 0, default=steerRatio, minimum=steerRatio * 0.5, maximum=steerRatio * 1.5)
     toggle.use_custom_steerRatio = (bool(round(toggle.steerRatio, 6) != round(steerRatio, 6)) and not toggle.force_auto_tune) or toggle.force_auto_tune_off
-    toggle.steer_smoother_controls = self.get_value("SteerSmootherControls", cast=float, condition=advanced_lateral_tuning, minimum=-0.2, maximum=0.4)
-    toggle.steer_smoother_model = self.get_value("SteerSmootherModel", cast=float, condition=advanced_lateral_tuning, minimum=-0.2, maximum=0.4)
+    toggle.steer_smoother = self.get_value("SteerSmoother", cast=float, condition=advanced_lateral_tuning, minimum=-0.2, maximum=0.4)
 
     advanced_longitudinal_tuning = toggle.openpilot_longitudinal and self.get_value("AdvancedLongitudinalTune")
     toggle.longitudinalActuatorDelay = self.get_value("LongitudinalActuatorDelay", cast=float, condition=advanced_longitudinal_tuning and (self.params.get_float("LongitudinalActuatorDelay") != 0 or self.params.get_float("LongitudinalActuatorDelayStock") != 0), default=longitudinalActuatorDelay, minimum=0, maximum=1)

@@ -215,7 +215,7 @@ class Controls:
 
     self.frogpilot_toggles = frogpilot_variables.get_frogpilot_toggles()
     self.model_lat_smooth_seconds = frogpilot_utilities.get_model_lat_smooth_seconds(self.frogpilot_toggles.model)
-    self.lat_smooth_seconds = self.model_lat_smooth_seconds - self.frogpilot_toggles.steer_smoother_controls
+    self.lat_smooth_seconds = self.model_lat_smooth_seconds - self.frogpilot_toggles.steer_smoother
     self.using_custom_torque_params = False
 
     use_nnff = frogpilot_utilities.nnff_supported(self.CP.carFingerprint) and self.frogpilot_toggles.nnff_selected
@@ -820,7 +820,7 @@ class Controls:
 
     # Update FrogPilot variables
     self.frogpilot_toggles = frogpilot_variables.get_frogpilot_toggles(self.sm)
-    self.lat_smooth_seconds = self.model_lat_smooth_seconds - self.frogpilot_toggles.steer_smoother_controls
+    self.lat_smooth_seconds = self.model_lat_smooth_seconds - self.frogpilot_toggles.steer_smoother
 
   def publish_logs(self, CS, start_time, CC, lac_log):
     """Send actuators and hud commands to the car, send controlsstate and MPC logging"""

@@ -37,8 +37,7 @@ FrogPilotLateralPanel::FrogPilotLateralPanel(FrogPilotSettingsWindow *parent, bo
     {"SteerKP", tr("Kp Factor"), tr("<b>How hard openpilot pushes the wheel to pull your car back to the middle of the lane.</b><br><br>Raise it if your car sits off to one side or is slow to come back. Lower it if the wheel feels twitchy or keeps overshooting. openpilot never changes this one on its own."), ""},
     {"SteerLatAccel", tr("Lateral Acceleration"), tr("<b>How much steering effort openpilot uses to turn your car, where lower values make it steer harder and higher values make it steer more gently.</b><br><br>Lower it if your car drifts wide in curves. Raise it if the car turns in more sharply than you want."), ""},
     {"SteerRatio", tr("Steer Ratio"), tr("<b>How far your steering wheel turns to swing the front wheels a set amount, where raising it makes openpilot turn the wheel further for the same corner.</b><br><br>Lower it if openpilot feels twitchy or keeps overshooting the middle of the lane. Raise it if openpilot reacts too slowly and lets the car drift wide. openpilot learns this on its own by default."), ""},
-    {"SteerSmootherControls", tr("Smoother (Controls) (Default: 0.04)"), tr("<b>How much of the driving model's steering smoothing time openpilot leaves out when it works out how late your car's steering responds.</b><br><br>Raise it to make openpilot assume the steering responds sooner. Lower it to make it assume the steering responds later. It only affects cars that steer by torque."), ""},
-    {"SteerSmootherModel", tr("Smoother (Model) (Default: 0.04)"), tr("<b>How much of the driving model's steering smoothing time to take away.</b><br><br>Raise it for quicker, sharper steering that looks less far ahead. Lower it for smoother, slower steering that looks further ahead. Most models smooth over 0.10 seconds, so 0.10 or higher usually turns the smoothing off completely. Classic models don't use it."), ""},
+    {"SteerSmoother", tr("Smoother (Default: 0.000)"), tr("<b>How much of the driving model's steering smoothing time to take away.</b><br><br>Raise it for quicker, sharper steering that looks less far ahead. Lower it for smoother, slower steering that looks further ahead. 0.000 keeps the model's own smoothing. Most models smooth over 0.10 seconds, so 0.100 or higher usually turns the smoothing off completely."), ""},
     {"ForceAutoTune", tr("Force Auto-Tune On"), tr("<b>Let openpilot work out its own steering values on a car that doesn't do this automatically.</b><br><br>What openpilot learns replaces the numbers you set, so those rows disappear while this is on."), ""},
     {"ForceAutoTuneOff", tr("Force Auto-Tune Off"), tr("<b>Use the friction, lateral acceleration, and steer ratio you set instead of the values openpilot works out on its own.</b><br><br>Only offered on cars that normally tune themselves."), ""},
     {"ForceTorqueController", tr("Force Torque Controller"), tr("<b>Switch openpilot to steering by effort instead of by wheel angle, which usually holds the lane more smoothly through curves.</b><br><br>Only offered on cars that don't already steer this way. Changing this while driving asks you to reboot."), ""},
@@ -78,9 +77,9 @@ FrogPilotLateralPanel::FrogPilotLateralPanel(FrogPilotSettingsWindow *parent, bo
     } else if (param == "SteerKP" || param == "SteerLatAccel" || param == "SteerRatio") {
       std::vector<QString> resetButton{tr("Reset")};
       lateralToggle = new FrogPilotParamValueButtonControl(param, title, desc, icon, 0, 0, QString(), std::map<float, QString>(), 0.01, false, {}, resetButton, false);
-    } else if (param == "SteerSmootherControls" || param == "SteerSmootherModel") {
+    } else if (param == "SteerSmoother") {
       std::vector<QString> resetButton{tr("Reset")};
-      lateralToggle = new FrogPilotParamValueButtonControl(param, title, desc, icon, -0.2, 0.4, QString(), std::map<float, QString>(), 0.01, false, {}, resetButton, false);
+      lateralToggle = new FrogPilotParamValueButtonControl(param, title, desc, icon, -0.2, 0.4, QString(), std::map<float, QString>(), 0.005, false, {}, resetButton, false);
 
     } else if (param == "AlwaysOnLateral") {
       FrogPilotManageControl *aolToggle = new FrogPilotManageControl(param, title, desc, icon);
@@ -232,19 +231,11 @@ FrogPilotLateralPanel::FrogPilotLateralPanel(FrogPilotSettingsWindow *parent, bo
     }
   });
 
-  steerSmootherControlsToggle = static_cast<FrogPilotParamValueButtonControl*>(toggles["SteerSmootherControls"]);
-  QObject::connect(steerSmootherControlsToggle, &FrogPilotParamValueButtonControl::buttonClicked, [this]() {
-    if (FrogPilotConfirmationDialog::yesorno(tr("Reset <b>Smoother (Controls)</b> to its default value?"), this)) {
-      params.putFloat("SteerSmootherControls", 0.04);
-      steerSmootherControlsToggle->refresh();
-    }
-  });
-
-  steerSmootherModelToggle = static_cast<FrogPilotParamValueButtonControl*>(toggles["SteerSmootherModel"]);
-  QObject::connect(steerSmootherModelToggle, &FrogPilotParamValueButtonControl::buttonClicked, [this]() {
-    if (FrogPilotConfirmationDialog::yesorno(tr("Reset <b>Smoother (Model)</b> to its default value?"), this)) {
-      params.putFloat("SteerSmootherModel", 0.04);
-      steerSmootherModelToggle->refresh();
+  steerSmootherToggle = static_cast<FrogPilotParamValueButtonControl*>(toggles["SteerSmoother"]);
+  QObject::connect(steerSmootherToggle, &FrogPilotParamValueButtonControl::buttonClicked, [this]() {
+    if (FrogPilotConfirmationDialog::yesorno(tr("Reset <b>Smoother</b> to its default value?"), this)) {
+      params.putFloat("SteerSmoother", 0.0);
+      steerSmootherToggle->refresh();
     }
   });
 
@@ -432,10 +423,6 @@ void FrogPilotLateralPanel::updateToggles() {
     else if (key == "SteerRatio") {
       setVisible &= parent->steerRatio != 0;
       setVisible &= !forcingAutoTune;
-    }
-
-    else if (key == "SteerSmootherControls") {
-      setVisible &= !parent->isAngleCar;
     }
 
     toggle->setVisible(setVisible);

@@ -460,7 +460,7 @@ def main(demo=False):
     is_rhd = sm["driverMonitoringState"].isRHD
     frame_id = sm["roadCameraState"].frameId
     v_ego = max(sm["carState"].vEgo, 0.)
-    lat_smooth_seconds = model_lat_smooth_seconds - frogpilot_toggles.steer_smoother_model
+    lat_smooth_seconds = model_lat_smooth_seconds - frogpilot_toggles.steer_smoother
     lat_delay = max(sm["liveDelay"].lateralDelay + lat_smooth_seconds, frogpilot_variables.MIN_LATERAL_DELAY)
     print(f"smooth value: {lat_smooth_seconds}")
     lateral_control_params = np.array([v_ego, lat_delay], dtype=np.float32)
