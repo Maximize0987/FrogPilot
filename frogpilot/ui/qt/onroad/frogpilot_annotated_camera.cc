@@ -655,13 +655,17 @@ void FrogPilotAnnotatedCameraWidget::paintLeadMetrics(QPainter &p, bool adjacent
     }
     textLines.append(relativeSpeedString + leadSpeedUnit);
 
-    float timeGap = leadDistance / std::max(vEgo, 1.0f);
-    textLines.append(tr("%1 s").arg(QString::number(timeGap, 'f', 2)));
+    if (vEgo >= 1.0f) {
+      float timeGap = leadDistance / vEgo;
+      textLines.append(tr("%1 s").arg(QString::number(timeGap, 'f', 2)));
+    }
+
+    textLines = QStringList(textLines.join("  "));
   }
 
   p.save();
 
-  p.setFont(fitInterFont(45, QFont::DemiBold, width() - 2 * UI_BORDER_SIZE, textLines));
+  p.setFont(fitInterFont(adjacent ? 45 : 75, QFont::DemiBold, width() - 2 * UI_BORDER_SIZE, textLines));
   p.setPen(whiteColor());
 
   QFontMetrics metrics(p.font());
@@ -674,11 +678,19 @@ void FrogPilotAnnotatedCameraWidget::paintLeadMetrics(QPainter &p, bool adjacent
 
   int centerX = std::clamp<int>((chevron[2].x() + chevron[0].x()) / 2, maxTextWidth / 2, width() - maxTextWidth / 2);
   int startY = std::min<int>(chevron[0].y() + lineHeight + 5, height() - (textLines.size() - 1) * lineHeight - metrics.descent());
+  int textTop = startY - lineHeight;
+
+  if (!adjacent) {
+    // Centered in the window, with the middle of the text 900px from the top of the screen
+    centerX = width() / 2;
+    startY = 900 - UI_BORDER_SIZE + (metrics.ascent() - metrics.descent()) / 2;
+    textTop = startY - metrics.ascent();
+  }
 
   int xMargin = maxTextWidth * 0.1;
   int yMargin = lineHeight * 0.1;
 
-  QRect textRect(centerX - maxTextWidth / 2, startY - lineHeight, maxTextWidth, textLines.size() * lineHeight);
+  QRect textRect(centerX - maxTextWidth / 2, textTop, maxTextWidth, textLines.size() * lineHeight);
   textRect.adjust(-xMargin, -yMargin, xMargin, yMargin);
 
   if ((adjacent && textRect.intersects(adjacentLeadTextRect)) || std::any_of(leadTextRects.cbegin(), leadTextRects.cend(), [&textRect](const QRect &rect) {
@@ -692,10 +704,6 @@ void FrogPilotAnnotatedCameraWidget::paintLeadMetrics(QPainter &p, bool adjacent
     adjacentLeadTextRect = textRect;
   } else {
     leadTextRects.append(textRect);
-
-    if (vEgo < 1.0f) {
-      textLines[2].clear();
-    }
   }
 
   for (int i = 0; i < textLines.size(); ++i) {
