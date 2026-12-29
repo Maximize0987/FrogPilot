@@ -25,6 +25,9 @@ BOOT_LOGO_PATH = Path("/usr/comma/bg.jpg")
 FROGPILOT_BOOT_LOGO_PATH = Path(__file__).parents[1] / "assets/other_images/frogpilot_boot_logo.jpg"
 STOCK_BOOT_LOGO_PATH = Path(__file__).parents[1] / "assets/other_images/stock_bg.jpg"
 
+CONTINUE_PATH = Path("/data/continue.sh")
+UNINSTALL_KEEP_WIFI_PATH = Path(__file__).parents[1] / "system/uninstall_keep_wifi.sh"
+
 BORDERS_PATH = Path(BASEDIR) / "frogpilot/assets/borders.json"
 CITIES_PATH = Path(BASEDIR) / "frogpilot/assets/cities.json"
 STATS_DICTIONARY_PATH = Path(BASEDIR) / "frogpilot/assets/stats_dictionary.txt"

@@ -260,7 +260,24 @@ def sync_flag_file(flag_path, enabled):
 def uninstall_frogpilot():
   update_boot_logo(frogpilot_paths.STOCK_BOOT_LOGO_PATH)
 
-  HARDWARE.uninstall()
+  # The AGNOS reset formats /data, which also erases the saved Wi-Fi networks
+  if PC or frogpilot_variables.params.get_bool("DoFactoryReset"):
+    HARDWARE.uninstall()
+    return
+
+  try:
+    staged_script = frogpilot_paths.CONTINUE_PATH.with_suffix(".sh.new")
+    shutil.copyfile(frogpilot_paths.UNINSTALL_KEEP_WIFI_PATH, staged_script)
+    staged_script.chmod(0o755)
+    os.sync()
+    staged_script.replace(frogpilot_paths.CONTINUE_PATH)
+    os.sync()
+  except OSError as exception:
+    print(f"Failed to prepare the uninstall that keeps Wi-Fi: {exception}")
+    HARDWARE.uninstall()
+    return
+
+  HARDWARE.reboot()
 
 def update_boot_logo(target_logo):
   if PC:

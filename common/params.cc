@@ -304,6 +304,7 @@ std::unordered_map<std::string, uint32_t> keys = {
     {"DisengageVolume", PERSISTENT},
     {"DistanceButtonControl", PERSISTENT},
     {"DistanceIconPack", PERSISTENT},
+    {"DoFactoryReset", CLEAR_ON_MANAGER_START},
     {"DoToggleReset", PERSISTENT},
     {"DoToggleResetStock", PERSISTENT},
     {"DownloadableColors", PERSISTENT},
