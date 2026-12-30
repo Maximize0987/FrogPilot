@@ -140,7 +140,10 @@ async def download_update(request):
 
 @routes.post("/api/software/install")
 async def install_update(request):
-  params = request.app[utilities.THE_POND].params
+  the_pond = request.app[utilities.THE_POND]
+  params = the_pond.params
+  if frogpilot_utilities.is_openpilot_steering(the_pond.sm):
+    raise web.HTTPConflict(text="openpilot_steering")
   if not params.get_bool("UpdateAvailable"):
     raise web.HTTPConflict(text="no_update")
 

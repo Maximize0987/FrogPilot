@@ -366,6 +366,9 @@ async def restore_frogpilot_backup(the_pond, backup_path):
     if source_root is None:
       raise RuntimeError("Not a FrogPilot backup")
 
+    if the_pond.sm["deviceState"].started:
+      raise RuntimeError("The car was turned on")
+
     install = asyncio.create_task(install_frogpilot_backup(the_pond, source_root))
     while not install.done():
       try:
@@ -376,7 +379,7 @@ async def restore_frogpilot_backup(the_pond, backup_path):
   finally:
     await asyncio.to_thread(shutil.rmtree, extract_path, True)
 
-  if not cancelled:
+  if not cancelled and not the_pond.sm["deviceState"].started:
     HARDWARE.reboot()
 
 
