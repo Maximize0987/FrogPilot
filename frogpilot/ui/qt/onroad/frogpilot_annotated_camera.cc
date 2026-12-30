@@ -639,7 +639,7 @@ void FrogPilotAnnotatedCameraWidget::paintLeadMetrics(QPainter &p, bool adjacent
 
   QString distanceString = QString::number(qRound(leadDistance * distanceConversion));
   QString speedString = QString::number(qRound(leadSpeed * speedConversionMetrics));
-  QString relativeSpeedString = (relativeSpeed > 0 ? "+" : "") + QString::number(relativeSpeed);
+  QString relativeSpeedString = QString::number(relativeSpeed);
 
   QStringList textLines;
   textLines.reserve(3);
@@ -667,6 +667,11 @@ void FrogPilotAnnotatedCameraWidget::paintLeadMetrics(QPainter &p, bool adjacent
 
   p.setFont(fitInterFont(adjacent ? 45 : 75, QFont::DemiBold, width() - 2 * UI_BORDER_SIZE, textLines));
   p.setPen(whiteColor());
+  if (!adjacent && relativeSpeed < 0) {
+    // Yellow just below 0, orange at -5, red at -10 and below
+    int green = qRound(util::map_val<float>(vRel * speedConversionMetrics, -10, 0, 51, 255));
+    p.setPen(QColor(255, green, 51));
+  }
 
   QFontMetrics metrics(p.font());
   int lineHeight = metrics.lineSpacing();
